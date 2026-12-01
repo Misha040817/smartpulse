@@ -1,0 +1,24 @@
+services:
+  - type: web
+    name: smartpulse-demo
+    runtime: node
+    plan: free
+    region: singapore
+    branch: main
+    buildCommand: npm ci
+    startCommand: npm run start:public-demo
+    healthCheckPath: /api/health
+    autoDeployTrigger: checksPass
+    envVars:
+      - key: HOST
+        value: 0.0.0.0
+      - key: PORT
+        value: 10000
+      - key: NODE_VERSION
+        value: 24.22.1
+      - key: SMARTPULSE_PUBLIC_DEMO
+        value: "true"
+      - key: SMARTPULSE_DATA_DIR
+        value: /tmp/smartpulse/data
+      - key: SMARTPULSE_EXPORT_DIR
+        value: /tmp/smartpulse/exports

@@ -22,6 +22,7 @@ const ARGS = process.argv.slice(2);
 // `node server.js --lan` binds to all interfaces so other devices on the same network can open it.
 const HOST = process.env.HOST || (ARGS.includes('--lan') ? '0.0.0.0' : '127.0.0.1');
 const API_KEY = process.env.SMARTPULSE_API_KEY || '';
+const PUBLIC_DEMO = process.env.SMARTPULSE_PUBLIC_DEMO === 'true';
 
 const MIME = {
   '.html': 'text/html; charset=utf-8',
@@ -713,6 +714,25 @@ const server = http.createServer(async (req, res) => {
   const pathname = decodeURIComponent(url.pathname);
 
   try {
+    if (PUBLIC_DEMO) {
+      if (req.method === 'GET' && pathname === '/') {
+        const html = renderDashboardHtml(buildDashboard());
+        res.writeHead(200, {
+          'Content-Type': 'text/html; charset=utf-8',
+          'Cache-Control': 'no-store',
+          'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; img-src data:;",
+          'X-Content-Type-Options': 'nosniff',
+          'X-Frame-Options': 'DENY',
+        });
+        res.end(html);
+        return;
+      }
+      if (req.method !== 'GET' || pathname !== '/api/health') {
+        json(res, 404, { error: 'Laluan tidak ditemui.' });
+        return;
+      }
+    }
+
     // Optional API key for non-local callers (e.g. n8n): set SMARTPULSE_API_KEY to enable.
     // Loopback requests (the bundled UI) keep working without a key.
     if (API_KEY && pathname.startsWith('/api/') && pathname !== '/api/health') {

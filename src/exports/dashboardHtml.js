@@ -30,7 +30,8 @@ function lineSvg(trend, { height = 230 } = {}) {
 }
 
 function donutSvg(mix, { height = 200 } = {}) {
-  const total = mix.reduce((s, x) => s + x.value, 0) || 1;
+  const count = mix.reduce((s, x) => s + x.value, 0);
+  const total = count || 1;
   const cx = 92, cy = height / 2, R = 62, r = 40;
   let a0 = -Math.PI / 2;
   const arcs = mix.map((s, i) => {
@@ -53,7 +54,7 @@ function donutSvg(mix, { height = 200 } = {}) {
       <text x="420" y="11" font-size="11.5" text-anchor="end" fill="#6b7d75">${num(s.value)}</text>
     </g>`).join('');
   return `<svg viewBox="0 0 720 ${height}" style="width:100%;height:${height}px">${arcs}
-    <text x="${cx}" y="${cy + 2}" text-anchor="middle" font-size="24" font-weight="700" fill="#10201b">${num(total)}</text>
+    <text x="${cx}" y="${cy + 2}" text-anchor="middle" font-size="24" font-weight="700" fill="#10201b">${num(count)}</text>
     <text x="${cx}" y="${cy + 20}" text-anchor="middle" font-size="10" fill="#6b7d75">audit</text>${legend}</svg>`;
 }
 

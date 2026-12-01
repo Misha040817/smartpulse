@@ -6,13 +6,15 @@
   "description": "SmartPulse - AI-Powered Programme Planning & Paperwork Auditing System (Generate. Predict. Audit.)",
   "scripts": {
     "start": "node server.js",
+    "start:public-demo": "node src/seed.js && node server.js",
     "start:lan": "node server.js --lan",
     "seed": "node src/seed.js --force",
     "seed:add": "node src/seed.js",
-    "smoke": "node test/smoke.js"
+    "smoke": "node test/smoke.js",
+    "test:public-demo": "node test/public-demo.js"
   },
   "engines": {
-    "node": ">=22.5"
+    "node": ">=22.5 <25"
   },
   "dependencies": {
     "mammoth": "^1.13.0",

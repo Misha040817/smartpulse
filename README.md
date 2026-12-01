@@ -89,8 +89,8 @@ Model ini ditulis sendiri dalam JavaScript (tiada scikit-learn) kerana persekita
 
 ```bash
 cd projects/smartpulse
-npm install        # mammoth, pdf-parse
-npm run seed       # data demo: 59 rekod program (31 bulan terakhir)
+npm ci             # install locked dependencies
+npm run seed       # data sejarah demo sintetik
 npm start          # http://127.0.0.1:4173
 ```
 
@@ -108,6 +108,12 @@ SMARTPULSE_LLM_API_KEY=sk-...
 ```
 
 Pilihan lain: `PORT`, `HOST`, `CHROME_PATH`, `SMARTPULSE_DATA_DIR`, `SMARTPULSE_EXPORT_DIR`. Jika `SMARTPULSE_LLM_API_KEY` tiada, server cuba `DEEPSEEK_API_KEY` daripada `.env` atau store kunci Hermes pada mesin ini (lihat [docs/installation.md](docs/installation.md)).
+
+### Demo web awam
+
+Repositori menyediakan [Render Blueprint](render.yaml) untuk demo awam percuma di rantau Singapura. Selepas menghubungkan repo ini ke Render dan mencipta Blueprint, Render membina serta menerbitkan URL `onrender.com` dan menggunakan semula commit baharu dari `main` selepas GitHub Actions lulus.
+
+Demo awam sengaja **baca sahaja**: ia memaparkan snapshot dashboard daripada data sintetik dan menyekat API serta halaman interaktif yang lain. Ia tidak menggunakan pangkalan data tempatan atau kunci API. Pangkalan data SQLite demo dijana semula apabila perkhidmatan bermula; Render Free boleh tidur dan memadam fail setempat apabila tidur, mula semula atau deploy. Jangan gunakan demo percuma untuk data sebenar atau simpanan kekal. Aplikasi penuh kekal tersedia secara tempatan dengan `npm start`; lihat [docs/installation.md](docs/installation.md) untuk langkah deploy.
 
 ---
 

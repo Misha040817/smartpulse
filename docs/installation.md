@@ -30,14 +30,14 @@ npm -v
 ```bash
 cd projects/smartpulse
 
-# 1. Pasang dua kebergantungan (mammoth, pdf-parse)
-npm install
+# 1. Pasang kebergantungan yang dikunci dalam package-lock.json
+npm ci
 
 # 2. (Pilihan) Konfigurasi LLM
 cp .env.example .env
 #   edit .env dan isi SMARTPULSE_LLM_API_KEY
 
-# 3. Isi data demo (59 rekod program, 31 bulan terakhir)
+# 3. Isi data demo sintetik
 npm run seed
 
 # 4. Jalankan pelayan
@@ -53,7 +53,7 @@ Output permulaan yang **dijangka**:
   → http://127.0.0.1:4173
   LLM: deepseek-chat (https://api.deepseek.com)
   PDF: Chrome/Edge sedia
-  Rekod sejarah: 59
+  Rekod sejarah: <jumlah data sintetik>
 ```
 
 Jika baris LLM memaparkan `TIADA KUNCI API — mod templat`, aplikasi tetap berfungsi; penjanaan menggunakan templat dan audit menggunakan enjin peraturan sahaja.
@@ -66,8 +66,26 @@ Jika baris LLM memaparkan `TIADA KUNCI API — mod templat`, aplikasi tetap berf
 | `npm run seed` | Padam dan isi semula data demo (`src/seed.js --force`) — **data program sedia ada diganti** |
 | `npm run seed:add` | Isi data demo hanya jika jadual `programmes` kosong |
 | `npm run smoke` | Ujian hujung-ke-hujung pada port 4199 dengan data sementara |
+| `npm run test:public-demo` | Semak dashboard awam baca sahaja dan sekatan API |
 
 > `npm run seed` mengosongkan jadual `programmes` sahaja; dokumen, audit dan garis panduan tidak dipadam. Untuk reset penuh, lihat §6.
+
+Skema SQLite dan migrasi asas dijalankan secara automatik oleh `src/db.js` semasa aplikasi mula. `npm run seed:add` memasukkan rekod demo sintetik hanya apabila jadual program kosong.
+
+### Demo web awam percuma di Render
+
+Blueprint di [render.yaml](../render.yaml) menyediakan demo dashboard awam di rantau Singapura:
+
+1. Log masuk atau daftar di [Render](https://dashboard.render.com/).
+2. Pilih **New + → Blueprint**, sambungkan akaun GitHub jika diminta, dan pilih `Misha040817/smartpulse` pada branch `main`.
+3. Semak Blueprint `smartpulse-demo` dan pilih **Apply** untuk membina servis.
+4. Apabila deploy selesai, buka URL `onrender.com` yang dipaparkan pada halaman servis Render. Subdomain mungkin berbeza jika nama servis sudah digunakan.
+
+Render menggunakan Node.js, `npm ci`, seed data sintetik semasa mula, dan health check `/api/health`. Tiada kunci LLM diperlukan. GitHub Actions menjalankan kedua-dua smoke test; Render hanya deploy commit `main` selepas checks lulus.
+
+**Had yang disengajakan:** `SMARTPULSE_PUBLIC_DEMO=true` hanya menyajikan snapshot dashboard baca sahaja di `/`; endpoint health dibenarkan untuk pemantauan, manakala API data, eksport, aset aplikasi interaktif dan semua laluan tulis disekat. Ini mengelakkan pelawat awam mengubah demo. Ciri penuh penjana, audit, ramalan dan pengurusan data tersedia dengan `npm start` secara tempatan, bukan pada demo awam.
+
+Render Free sesuai untuk demo, bukan data sebenar: servis boleh tidur selepas tidak aktif dan sistem fail termasuk SQLite tidak kekal selepas tidur, mula semula atau deploy. Seed sintetik berjalan pada setiap mula, jadi dashboard diisi semula secara automatik tetapi sebarang perubahan setempat tidak disimpan. Untuk menyimpan data, gunakan hos berbayar dengan storan berterusan; SQLite pada satu cakera juga mengehadkan penskalaan kepada satu instance. Jangan letak data peribadi atau kunci rahsia dalam demo awam.
 
 ---
 
@@ -79,6 +97,7 @@ Salin `.env.example` kepada `.env` dalam folder projek. Fail dibaca oleh `src/ll
 | --- | --- | --- |
 | `SMARTPULSE_LLM_API_KEY` | (kosong) | Kunci API DeepSeek atau pembekal serasi OpenAI |
 | `SMARTPULSE_API_KEY` | (tidak ditetapkan) | Pengesahan API pilihan untuk permintaan bukan-loopback; tetapkan sebelum menggunakan LAN atau terowong |
+| `SMARTPULSE_PUBLIC_DEMO` | `false` | Jika `true`, hidangkan snapshot dashboard baca sahaja dan sekat semua laluan lain kecuali health check |
 | `SMARTPULSE_LLM_BASE_URL` | `https://api.deepseek.com` | Asas URL; kod menambah `/chat/completions` |
 | `SMARTPULSE_LLM_MODEL` | `deepseek-chat` | Contoh lain: `deepseek-flash` |
 | `OPENAI_BASE_URL` / `OPENAI_MODEL` | — | Alternatif jika `.env` menggunakan nama OpenAI |
