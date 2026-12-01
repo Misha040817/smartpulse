@@ -15,10 +15,10 @@ secrets/
 
 # Dependencies, generated data, and local-only files
 node_modules/
-data/
-exports/
-scratch/
-bin/
+/data/
+/exports/
+/scratch/
+/bin/
 *.db
 *.db-wal
 *.db-shm
