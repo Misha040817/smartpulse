@@ -78,6 +78,7 @@ Salin `.env.example` kepada `.env` dalam folder projek. Fail dibaca oleh `src/ll
 | Pemboleh ubah | Lalai | Keterangan |
 | --- | --- | --- |
 | `SMARTPULSE_LLM_API_KEY` | (kosong) | Kunci API DeepSeek atau pembekal serasi OpenAI |
+| `SMARTPULSE_API_KEY` | (tidak ditetapkan) | Pengesahan API pilihan untuk permintaan bukan-loopback; tetapkan sebelum menggunakan LAN atau terowong |
 | `SMARTPULSE_LLM_BASE_URL` | `https://api.deepseek.com` | Asas URL; kod menambah `/chat/completions` |
 | `SMARTPULSE_LLM_MODEL` | `deepseek-chat` | Contoh lain: `deepseek-flash` |
 | `OPENAI_BASE_URL` / `OPENAI_MODEL` | — | Alternatif jika `.env` menggunakan nama OpenAI |
@@ -86,6 +87,8 @@ Salin `.env.example` kepada `.env` dalam folder projek. Fail dibaca oleh `src/ll
 | `CHROME_PATH` | (auto) | Laluan penuh kepada `chrome.exe` atau `msedge.exe` |
 | `SMARTPULSE_DATA_DIR` | `./data` | Lokasi fail `smartpulse.db` (berguna untuk ujian) |
 | `SMARTPULSE_EXPORT_DIR` | `./exports` | Lokasi PDF/DOCX yang dijana |
+
+**Penting untuk akses LAN atau terowong:** `--lan` hanya mengikat pelayan kepada semua antara muka rangkaian; ia tidak mengaktifkan pengesahan. Tetapkan `SMARTPULSE_API_KEY` kepada rahsia rawak yang unik sebelum mendedahkan aplikasi. Permintaan API bukan-loopback (kecuali `/api/health`) mesti menghantar header `X-API-Key`. Tanpa nilai ini, API tidak disahkan. Simpan kunci hanya dalam `.env` tempatan atau pengurus rahsia platform — jangan commit.
 
 Contoh `.env`:
 
