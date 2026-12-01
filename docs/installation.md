@@ -90,6 +90,8 @@ Salin `.env.example` kepada `.env` dalam folder projek. Fail dibaca oleh `src/ll
 
 **Penting untuk akses LAN atau terowong:** `--lan` hanya mengikat pelayan kepada semua antara muka rangkaian; ia tidak mengaktifkan pengesahan. Tetapkan `SMARTPULSE_API_KEY` kepada rahsia rawak yang unik sebelum mendedahkan aplikasi. Permintaan API bukan-loopback (kecuali `/api/health`) mesti menghantar header `X-API-Key`. Tanpa nilai ini, API tidak disahkan. Simpan kunci hanya dalam `.env` tempatan atau pengurus rahsia platform — jangan commit.
 
+Klien API seperti n8n boleh menghantar `X-API-Key`, tetapi UI web terbina dalam tidak menambah header itu. Oleh itu, UI hanya boleh digunakan dari localhost apabila kunci API aktif. Jangan dedahkan UI melalui terowong awam tanpa lapisan log masuk atau proksi terautentikasi.
+
 Contoh `.env`:
 
 ```dotenv
