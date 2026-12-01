@@ -1,0 +1,12 @@
+node_modules/
+data/
+exports/
+scratch/
+.env
+server.log
+*.log
+
+bin/
+*.db
+*.db-wal
+*.db-shm

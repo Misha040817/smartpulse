@@ -1,0 +1,153 @@
+{
+  "name": "SmartPulse 2 — Ramalan Mingguan",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "weeksInterval": 1
+            }
+          ]
+        }
+      },
+      "id": "b2a2f0c2-0002-4a02-9a02-000000000001",
+      "name": "Jadual Mingguan",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [0, 0]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $env.SMARTPULSE_BASE_URL }}/api/forecast/overview",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "X-API-Key", "value": "={{ $env.SMARTPULSE_API_KEY }}" }
+          ]
+        },
+        "options": {}
+      },
+      "id": "b2a2f0c2-0002-4a02-9a02-000000000002",
+      "name": "Ringkasan Sejarah",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [220, 0]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            { "id": "f01", "name": "category", "value": "Bengkel / Seminar", "type": "string" },
+            { "id": "f02", "name": "date", "value": "={{ $now.plus(30, 'days').toFormat('yyyy-MM-dd') }}", "type": "string" },
+            { "id": "f03", "name": "venueCapacity", "value": 150, "type": "number" },
+            { "id": "f04", "name": "expectedParticipants", "value": 100, "type": "number" },
+            { "id": "f05", "name": "budget", "value": 8000, "type": "number" }
+          ]
+        },
+        "options": {}
+      },
+      "id": "b2a2f0c2-0002-4a02-9a02-000000000003",
+      "name": "Sediakan Parameter",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [440, 0]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.SMARTPULSE_BASE_URL }}/api/forecast",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "X-API-Key", "value": "={{ $env.SMARTPULSE_API_KEY }}" },
+            { "name": "Content-Type", "value": "application/json" }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($('Sediakan Parameter').item.json) }}",
+        "options": { "timeout": 60000 }
+      },
+      "id": "b2a2f0c2-0002-4a02-9a02-000000000004",
+      "name": "Jalankan Ramalan",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [660, 0]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c01",
+              "leftValue": "={{ $json.prediction.riskLevel }}",
+              "rightValue": "Tinggi",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "b2a2f0c2-0002-4a02-9a02-000000000005",
+      "name": "Risiko Tinggi?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [880, 0]
+    },
+    {
+      "parameters": {},
+      "id": "b2a2f0c2-0002-4a02-9a02-000000000006",
+      "name": "Peringatan Risiko",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [1100, -110],
+      "notes": "Ganti dengan node Slack/Email/WhatsApp. Hantar prediction.attendance, riskScore dan risks[].text."
+    },
+    {
+      "parameters": {},
+      "id": "b2a2f0c2-0002-4a02-9a02-000000000007",
+      "name": "Simpan Ringkasan",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [1100, 110],
+      "notes": "Ramalan sudah disimpan oleh SmartPulse dalam forecasting_results (forecastId). Tiada penulisan tambahan diperlukan."
+    }
+  ],
+  "connections": {
+    "Jadual Mingguan": {
+      "main": [[{ "node": "Ringkasan Sejarah", "type": "main", "index": 0 }]]
+    },
+    "Ringkasan Sejarah": {
+      "main": [[{ "node": "Sediakan Parameter", "type": "main", "index": 0 }]]
+    },
+    "Sediakan Parameter": {
+      "main": [[{ "node": "Jalankan Ramalan", "type": "main", "index": 0 }]]
+    },
+    "Jalankan Ramalan": {
+      "main": [[{ "node": "Risiko Tinggi?", "type": "main", "index": 0 }]]
+    },
+    "Risiko Tinggi?": {
+      "main": [
+        [{ "node": "Peringatan Risiko", "type": "main", "index": 0 }],
+        [{ "node": "Simpan Ringkasan", "type": "main", "index": 0 }]
+      ]
+    }
+  },
+  "settings": { "executionOrder": "v1" },
+  "active": false,
+  "pinData": {},
+  "tags": []
+}

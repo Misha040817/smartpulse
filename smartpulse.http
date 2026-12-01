@@ -1,0 +1,56 @@
+@base = http://localhost:4173
+
+### Kesihatan sistem
+GET {{base}}/api/health
+
+### Papan pemuka (data)
+GET {{base}}/api/dashboard
+
+### Jana kertas kerja
+POST {{base}}/api/generate
+Content-Type: application/json
+
+{
+  "language": "ms",
+  "templateId": "umk-rasmi",
+  "useLLM": false,
+  "inputs": {
+    "name": "Program Ujian VS Code",
+    "category": "Bengkel / Seminar",
+    "organiser": "Kelab Keusahawanan Siswa",
+    "date": "2027-04-10",
+    "venue": "Dewan Seminar FKP",
+    "targetGroup": "Pelajar tahun akhir",
+    "expectedParticipants": 50,
+    "background": "Ujian melalui REST Client dalam VS Code.",
+    "objectives": "Menguji aliran API",
+    "budget": 1000,
+    "budgetRows": [{ "item": "Makanan", "qty": 50, "unitCost": 20 }],
+    "committeeRows": [{ "name": "Ali bin Abu", "role": "Pengerusi" }],
+    "activityRows": [{ "time": "9.00 pagi", "activity": "Pendaftaran" }]
+  }
+}
+
+### Ramalan
+POST {{base}}/api/forecast
+Content-Type: application/json
+
+{
+  "category": "Bengkel / Seminar",
+  "date": "2027-05-20",
+  "venueCapacity": 120,
+  "expectedParticipants": 90,
+  "budget": 8000
+}
+
+### Audit dokumen (ganti ID)
+POST {{base}}/api/audit
+Content-Type: application/json
+
+{
+  "documentId": "doc_GANTI_DENGAN_ID",
+  "useLLM": false
+}
+
+### Papan pemuka HTML (snapshot untuk dikongsi)
+GET {{base}}/api/export/dashboard.html

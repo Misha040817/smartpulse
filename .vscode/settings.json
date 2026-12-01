@@ -1,0 +1,18 @@
+{
+  "files.exclude": {
+    "node_modules": true,
+    "data": true,
+    "exports": true,
+    "scratch": true,
+    "bin": true
+  },
+  "search.exclude": {
+    "node_modules": true,
+    "data/**": true,
+    "exports/**": true,
+    "scratch/**": true,
+    "server.log": true
+  },
+  "files.associations": { "*.svg": "xml" },
+  "editor.formatOnSave": false
+}

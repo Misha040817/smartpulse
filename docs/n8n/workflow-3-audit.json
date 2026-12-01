@@ -1,0 +1,108 @@
+{
+  "name": "SmartPulse 3 — Audit Kertas Kerja",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "smartpulse/audit",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "id": "b3a3f0c2-0003-4a03-9a03-000000000001",
+      "name": "Webhook Audit",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [0, 0],
+      "webhookId": "3f7c1a90-0003-4a03-9a03-000000000001",
+      "notes": "Badan: {\"documentId\":\"doc_…\"} ATAU {\"filename\":\"x.pdf\",\"contentBase64\":\"…\",\"language\":\"ms\"}"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.SMARTPULSE_BASE_URL }}/api/audit",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "X-API-Key", "value": "={{ $env.SMARTPULSE_API_KEY }}" },
+            { "name": "Content-Type", "value": "application/json" }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.body) }}",
+        "options": { "timeout": 180000 }
+      },
+      "id": "b3a3f0c2-0003-4a03-9a03-000000000002",
+      "name": "Audit Dokumen",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [240, 0]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c01",
+              "leftValue": "={{ $json.report.status }}",
+              "rightValue": "PASS",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "b3a3f0c2-0003-4a03-9a03-000000000003",
+      "name": "Lulus?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [480, 0]
+    },
+    {
+      "parameters": {},
+      "id": "b3a3f0c2-0003-4a03-9a03-000000000004",
+      "name": "Teruskan ke Kelulusan",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [720, -110],
+      "notes": "Skor >= 80. Teruskan ke aliran kelulusan manusia (workflow 4). Audit tetap nasihat, bukan kelulusan."
+    },
+    {
+      "parameters": {},
+      "id": "b3a3f0c2-0003-4a03-9a03-000000000005",
+      "name": "Hantar Untuk Semakan",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [720, 110],
+      "notes": "Ganti dengan node Email/Slack kepada penyemak. Sertakan report.findings[].recommendation dan pautan laporan."
+    }
+  ],
+  "connections": {
+    "Webhook Audit": {
+      "main": [[{ "node": "Audit Dokumen", "type": "main", "index": 0 }]]
+    },
+    "Audit Dokumen": {
+      "main": [[{ "node": "Lulus?", "type": "main", "index": 0 }]]
+    },
+    "Lulus?": {
+      "main": [
+        [{ "node": "Teruskan ke Kelulusan", "type": "main", "index": 0 }],
+        [{ "node": "Hantar Untuk Semakan", "type": "main", "index": 0 }]
+      ]
+    }
+  },
+  "settings": { "executionOrder": "v1" },
+  "active": false,
+  "pinData": {},
+  "tags": []
+}

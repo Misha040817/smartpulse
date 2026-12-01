@@ -1,0 +1,129 @@
+{
+  "name": "SmartPulse 4 — Kelulusan Manusia (reka bentuk)",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "smartpulse/approval",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "id": "b4a4f0c2-0004-4a04-9a04-000000000001",
+      "name": "Webhook Kelulusan",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [0, 0],
+      "webhookId": "3f7c1a90-0004-4a04-9a04-000000000001",
+      "notes": "Badan: {\"documentId\":\"doc_…\",\"action\":\"approve|reject|revise\",\"actor\":\"nama\",\"comment\":\"…\"}"
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $env.SMARTPULSE_BASE_URL }}/api/documents/{{ $json.body.documentId }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "X-API-Key", "value": "={{ $env.SMARTPULSE_API_KEY }}" }
+          ]
+        },
+        "options": { "timeout": 30000 }
+      },
+      "id": "b4a4f0c2-0004-4a04-9a04-000000000002",
+      "name": "Semak Dokumen",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [240, 0]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c01",
+              "leftValue": "={{ $('Webhook Kelulusan').item.json.body.action }}",
+              "rightValue": "approve",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "b4a4f0c2-0004-4a04-9a04-000000000003",
+      "name": "Diluluskan?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [480, 0]
+    },
+    {
+      "parameters": {
+        "method": "PATCH",
+        "url": "={{ $env.SMARTPULSE_BASE_URL }}/api/documents/{{ $('Webhook Kelulusan').item.json.body.documentId }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "X-API-Key", "value": "={{ $env.SMARTPULSE_API_KEY }}" },
+            { "name": "Content-Type", "value": "application/json" }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ status: 'final', createVersion: true, versionNote: 'Kelulusan melalui n8n: ' + ($('Webhook Kelulusan').item.json.body.actor || 'pentadbir') }) }}",
+        "options": { "timeout": 30000 }
+      },
+      "id": "b4a4f0c2-0004-4a04-9a04-000000000004",
+      "name": "Tandakan Final",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [720, -110]
+    },
+    {
+      "parameters": {},
+      "id": "b4a4f0c2-0004-4a04-9a04-000000000005",
+      "name": "Rekod Kelulusan Manual",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [960, -110],
+      "notes": "PENTING: tiada endpoint kelulusan. approval_records tidak ditulis oleh API. Simpan jejak kelulusan dalam sistem luar (Google Sheets/pangkalan data n8n) sehingga endpoint /api/approvals dibina."
+    },
+    {
+      "parameters": {},
+      "id": "b4a4f0c2-0004-4a04-9a04-000000000006",
+      "name": "Kembalikan Untuk Semakan",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [720, 110],
+      "notes": "Untuk action 'revise' atau 'reject'. Tiada endpoint untuk menulis status needs_revision secara manual; gunakan audit semula atau kemas kini melalui PATCH status 'draft'."
+    }
+  ],
+  "connections": {
+    "Webhook Kelulusan": {
+      "main": [[{ "node": "Semak Dokumen", "type": "main", "index": 0 }]]
+    },
+    "Semak Dokumen": {
+      "main": [[{ "node": "Diluluskan?", "type": "main", "index": 0 }]]
+    },
+    "Diluluskan?": {
+      "main": [
+        [{ "node": "Tandakan Final", "type": "main", "index": 0 }],
+        [{ "node": "Kembalikan Untuk Semakan", "type": "main", "index": 0 }]
+      ]
+    },
+    "Tandakan Final": {
+      "main": [[{ "node": "Rekod Kelulusan Manual", "type": "main", "index": 0 }]]
+    }
+  },
+  "settings": { "executionOrder": "v1" },
+  "active": false,
+  "pinData": {},
+  "tags": []
+}
